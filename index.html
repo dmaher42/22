@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💥 "22" EXPLOSION 💥</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial Black', sans-serif;
+            background: #000;
+            overflow: hidden;
+            position: relative;
+            height: 100vh;
+            cursor: crosshair;
+        }
+
+        #canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .countdown-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            text-align: center;
+        }
+
+        .countdown-number {
+            font-size: 20vw;
+            font-weight: 900;
+            color: #fff;
+            text-shadow: 
+                0 0 10px #fff,
+                0 0 20px #fff,
+                0 0 30px #ff00de,
+                0 0 40px #ff00de,
+                0 0 50px #ff00de,
+                0 0 60px #ff00de,
+                0 0 70px #ff00de;
+            animation: pulse 1s ease-in-out infinite;
+            display: none;
+        }
+
+        .countdown-number.active {
+            display: block;
+            animation: countdownPulse 1s ease-out;
+        }
+
+        @keyframes countdownPulse {
+            0% {
+                transform: scale(0);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.2);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 0;
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .twenty-two {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 15vw;
+            font-weight: 900;
+            color: #fff;
+            text-shadow: 
+                0 0 10px #fff,
+                0 0 20px #fff,
+                0 0 30px #00ff00,
+                0 0 40px #00ff00,
+                0 0 50px #00ff00,
+                0 0 60px #00ff00,
+                0 0 70px #00ff00;
+            opacity: 0;
+            z-index: 5;
+            animation: none;
+            white-space: nowrap;
+        }
+
+        .twenty-two.explode {
+            animation: explodeText 3s ease-out forwards;
+        }
+
+        @keyframes explodeText {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0) rotate(0deg);
+            }
+            20% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1.5) rotate(5deg);
+            }
+            40% {
+                transform: translate(-50%, -50%) scale(1.2) rotate(-5deg);
+            }
+            60% {
+                transform: translate(-50%, -50%) scale(1.3) rotate(3deg);
+            }
+            100% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1) rotate(0deg);
+            }
+        }
+
+        .start-button {
+            position: absolute;
+            top: 70%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 20px 40px;
+            font-size: 2rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #ff006e, #8338ec, #3a86ff);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            z-index: 20;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 0, 110, 0.4);
+            animation: buttonPulse 2s infinite;
+        }
+
+        .start-button:hover {
+            transform: translate(-50%, -50%) scale(1.1);
+            box-shadow: 0 6px 20px rgba(255, 0, 110, 0.6);
+        }
+
+        .start-button:active {
+            transform: translate(-50%, -50%) scale(0.95);
+        }
+
+        @keyframes buttonPulse {
+            0%, 100% {
+                box-shadow: 0 4px 15px rgba(255, 0, 110, 0.4);
+            }
+            50% {
+                box-shadow: 0 4px 25px rgba(255, 0, 110, 0.8);
+            }
+        }
+
+        .start-button.hidden {
+            display: none;
+        }
+
+        .sound-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid white;
+            border-radius: 25px;
+            cursor: pointer;
+            z-index: 30;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .sound-toggle:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.05);
+        }
+
+        .sound-toggle.muted {
+            background: rgba(255, 0, 0, 0.3);
+            border-color: #ff006e;
+        }
+
+        .instructions {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            font-size: 1.2rem;
+            opacity: 0.7;
+            z-index: 15;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            .twenty-two {
+                font-size: 25vw;
+            }
+            .countdown-number {
+                font-size: 30vw;
+            }
+            .start-button {
+                font-size: 1.5rem;
+                padding: 15px 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="canvas"></canvas>
+    
+    <div class="countdown-container">
+        <div class="countdown-number" id="countdown">5</div>
+    </div>
+    
+    <div class="twenty-two" id="twentyTwo">"22"</div>
+    
+    <button class="start-button" id="startBtn">🎆 START EXPLOSION 🎆</button>
+    
+    <button class="sound-toggle" id="soundToggle">🔊 SOUND ON</button>
+    
+    <div class="instructions" id="instructions">
+        Click anywhere during the show for more fireworks!
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const countdownEl = document.getElementById('countdown');
+        const twentyTwoEl = document.getElementById('twentyTwo');
+        const startBtn = document.getElementById('startBtn');
+        const soundToggle = document.getElementById('soundToggle');
+        const instructions = document.getElementById('instructions');
+
+        let soundEnabled = true;
+        let animationId;
+        let particles = [];
+        let fireworks = [];
+        let exploding = false;
+
+        // Audio context for sound effects
+        let audioContext;
+        
+        function initAudio() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playExplosionSound(frequency = 100) {
+            if (!soundEnabled || !audioContext) return;
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.type = 'sawtooth';
+            oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.5);
+        }
+
+        function playCountdownSound() {
+            if (!soundEnabled || !audioContext) return;
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(400, audioContext.currentTime + 0.3);
+            
+            gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.3);
+        }
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        class Particle {
+            constructor(x, y, color, velocity, size = 3) {
+                this.x = x;
+                this.y = y;
+                this.color = color;
+                this.velocity = velocity;
+                this.size = size;
+                this.alpha = 1;
+                this.decay = Math.random() * 0.02 + 0.005;
+                this.gravity = 0.1;
+            }
+
+            update() {
+                this.velocity.x *= 0.99;
+                this.velocity.y *= 0.99;
+                this.velocity.y += this.gravity;
+                this.x += this.velocity.x;
+                this.y += this.velocity.y;
+                this.alpha -= this.decay;
+                this.size *= 0.98;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.fillStyle = this.color;
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        class Firework {
+            constructor(x, y, targetY, color) {
+                this.x = x;
+                this.y = y;
+                this.targetY = targetY;
+                this.color = color;
+                this.velocity = {
+                    x: 0,
+                    y: -Math.random() * 3 - 12
+                };
+                this.trail = [];
+                this.exploded = false;
+            }
+
+            update() {
+                if (!this.exploded) {
+                    this.trail.push({ x: this.x, y: this.y });
+                    if (this.trail.length > 10) this.trail.shift();
+
+                    this.velocity.y += 0.3;
+                    this.y += this.velocity.y;
+
+                    if (this.velocity.y >= 0 || this.y <= this.targetY) {
+                        this.explode();
+                    }
+                }
+            }
+
+            explode() {
+                this.exploded = true;
+                const particleCount = Math.random() * 50 + 100;
+                const colors = ['#ff006e', '#fb5607', '#ffbe0b', '#8338ec', '#3a86ff', '#06ffa5', '#ff4365', '#00d9ff'];
+                
+                for (let i = 0; i < particleCount; i++) {
+                    const angle = (Math.PI * 2 / particleCount) * i + Math.random() * 0.5;
+                    const velocity = Math.random() * 6 + 2;
+                    const color = colors[Math.floor(Math.random() * colors.length)];
+                    
+                    particles.push(new Particle(
+                        this.x,
+                        this.y,
+                        color,
+                        {
+                            x: Math.cos(angle) * velocity,
+                            y: Math.sin(angle) * velocity
+                        },
+                        Math.random() * 3 + 1
+                    ));
+                }
+                
+                playExplosionSound(Math.random() * 200 + 100);
+            }
+
+            draw() {
+                if (!this.exploded) {
+                    ctx.fillStyle = this.color;
+                    ctx.shadowBlur = 10;
+                    ctx.shadowColor = this.color;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, 3, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Draw trail
+                    this.trail.forEach((point, index) => {
+                        ctx.save();
+                        ctx.globalAlpha = index / this.trail.length * 0.5;
+                        ctx.fillStyle = this.color;
+                        ctx.beginPath();
+                        ctx.arc(point.x, point.y, 2, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.restore();
+                    });
+                }
+            }
+        }
+
+        function createFirework(x, y) {
+            const colors = ['#ff006e', '#fb5607', '#ffbe0b', '#8338ec', '#3a86ff', '#06ffa5'];
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            const targetY = Math.random() * canvas.height * 0.5;
+            fireworks.push(new Firework(x, canvas.height, targetY, color));
+        }
+
+        function animate() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            fireworks = fireworks.filter(firework => {
+                firework.update();
+                firework.draw();
+                return !firework.exploded;
+            });
+
+            particles = particles.filter(particle => {
+                particle.update();
+                particle.draw();
+                return particle.alpha > 0;
+            });
+
+            if (exploding) {
+                if (Math.random() < 0.05) {
+                    createFirework(Math.random() * canvas.width, canvas.height);
+                }
+            }
+
+            animationId = requestAnimationFrame(animate);
+        }
+
+        function startCountdown() {
+            initAudio();
+            startBtn.classList.add('hidden');
+            instructions.style.display = 'none';
+            let count = 5;
+            
+            const countInterval = setInterval(() => {
+                if (count > 0) {
+                    countdownEl.textContent = count;
+                    countdownEl.classList.add('active');
+                    playCountdownSound();
+                    
+                    setTimeout(() => {
+                        countdownEl.classList.remove('active');
+                    }, 900);
+                    
+                    count--;
+                } else {
+                    clearInterval(countInterval);
+                    countdownEl.style.display = 'none';
+                    explode();
+                }
+            }, 1000);
+        }
+
+        function explode() {
+            exploding = true;
+            twentyTwoEl.classList.add('explode');
+            
+            // Create massive explosion
+            for (let i = 0; i < 20; i++) {
+                setTimeout(() => {
+                    createFirework(Math.random() * canvas.width, canvas.height);
+                }, i * 100);
+            }
+            
+            // Play multiple explosion sounds
+            for (let i = 0; i < 5; i++) {
+                setTimeout(() => {
+                    playExplosionSound(Math.random() * 300 + 50);
+                }, i * 200);
+            }
+        }
+
+        // Event listeners
+        startBtn.addEventListener('click', startCountdown);
+
+        canvas.addEventListener('click', (e) => {
+            if (exploding) {
+                createFirework(e.clientX, canvas.height);
+            }
+        });
+
+        soundToggle.addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            soundToggle.textContent = soundEnabled ? '🔊 SOUND ON' : '🔇 SOUND OFF';
+            soundToggle.classList.toggle('muted', !soundEnabled);
+        });
+
+        window.addEventListener('resize', resizeCanvas);
+
+        // Initialize
+        resizeCanvas();
+        animate();
+    </script>
+</body>
+</html>
